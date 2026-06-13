@@ -147,9 +147,15 @@ async def chat(payload: ChatRequest) -> ChatResponse:
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except RuntimeError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=503,
+            detail={"type": "model_error", "message": str(exc)},
+        ) from exc
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"模型服务调用失败：{exc}") from exc
+        raise HTTPException(
+            status_code=502,
+            detail={"type": "model_error", "message": f"模型服务调用失败：{exc}"},
+        ) from exc
 
     return ChatResponse(
         answer=answer,

@@ -101,6 +101,14 @@ function renderMessages() {
       copy.textContent = "复制答案";
       copy.addEventListener("click", () => navigator.clipboard.writeText(message.content));
       actions.appendChild(copy);
+      if (message.action === "backup-key") {
+        const backup = document.createElement("button");
+        backup.type = "button";
+        backup.className = "ghost";
+        backup.textContent = "配置备用 Key";
+        backup.addEventListener("click", openBackupKeySettings);
+        actions.appendChild(backup);
+      }
       item.appendChild(actions);
     }
 
@@ -326,7 +334,7 @@ async function sendQuestion() {
     });
     const data = await response.json();
     if (!response.ok) {
-      throw new Error(data.detail || "请求失败");
+      throw apiErrorFromResponse(data, response.status);
     }
     messages.push({
       role: "assistant",
@@ -337,8 +345,9 @@ async function sendQuestion() {
   } catch (error) {
     messages.push({
       role: "assistant",
-      content: `请求失败：${error.message}`,
+      content: fallbackErrorMessage(error),
       sources: [],
+      action: shouldSuggestBackupKey(error) ? "backup-key" : null,
     });
     statusBox.textContent = "请求失败。";
   } finally {
@@ -373,6 +382,46 @@ function compactEndpoint(endpoint = {}) {
     api_key: endpoint.api_key || undefined,
     model: endpoint.model || undefined,
   };
+}
+
+function apiErrorFromResponse(data, status) {
+  const detail = data?.detail;
+  if (detail && typeof detail === "object") {
+    const error = new Error(detail.message || "请求失败");
+    error.type = detail.type;
+    error.status = status;
+    return error;
+  }
+  const error = new Error(detail || "请求失败");
+  error.status = status;
+  return error;
+}
+
+function fallbackErrorMessage(error) {
+  if (shouldSuggestBackupKey(error)) {
+    return [
+      `请求失败：${error.message}`,
+      "",
+      "系统默认 API 可能正忙、额度不足或临时不可用。你可以稍后重试；如果有个人 API Key，也可以点击下方“配置备用 Key”后再发送问题。",
+    ].join("\n");
+  }
+  return `请求失败：${error.message}`;
+}
+
+function shouldSuggestBackupKey(error) {
+  return (
+    error.type === "model_error" &&
+    !chatApiKey.value.trim() &&
+    !visionApiKey.value.trim()
+  );
+}
+
+function openBackupKeySettings() {
+  populateSettingsForm();
+  settingsDialog.showModal();
+  if (!chatApiKey.value.trim()) {
+    chatApiKey.focus();
+  }
 }
 
 form.addEventListener("submit", (event) => {
@@ -437,8 +486,7 @@ document.addEventListener("paste", (event) => {
 });
 
 settingsButton.addEventListener("click", () => {
-  populateSettingsForm();
-  settingsDialog.showModal();
+  openBackupKeySettings();
 });
 
 saveSettingsButton.addEventListener("click", () => {
