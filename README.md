@@ -202,7 +202,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 开发检查：
 
 ```powershell
-conda run -n vision-automation python -m compileall app scripts
+conda run -n campus-rag python -m compileall app scripts
 node --check static\app.js
 ```
 
