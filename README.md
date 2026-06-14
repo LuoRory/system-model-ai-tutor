@@ -1,5 +1,9 @@
 # 《模型分析与系统控制》课程 AI 助教
 
+> 当前分支：`course-model-analysis-control`
+>
+> 这是《模型分析与系统控制》课程成熟发布版，已包含课程资料生成的本地向量索引 `storage/` 和章节学习引导 `data/chapter_guidance.json`。仓库不包含原始 PPT/PDF/教材文件，也不包含真实 `.env` 或 API Key。
+
 这是面向《模型分析与系统控制》本科课程的校园局域网 AI 助教网站。学生可以在自己的电脑上部署，用课程 PPT、教材和课程大纲建立本地知识库，再通过浏览器进行 RAG 问答和概念可视化学习。
 
 系统默认使用本机 `.env` 中配置的模型额度。浏览器里也可以填写个人备用 API Key，该 key 只保存在当前浏览器 `localStorage`，后端不保存。
@@ -9,6 +13,7 @@
 ```powershell
 git clone <GitHub 仓库地址>
 cd <项目目录>
+git switch course-model-analysis-control
 conda create -n campus-rag python=3.11 -y
 conda activate campus-rag
 pip install -r requirements.txt
@@ -16,18 +21,9 @@ Copy-Item .env.example .env
 notepad .env
 ```
 
-把课程资料放入：
-
-```text
-knowledge/slides/      # PPTX
-knowledge/reference/   # PDF、课程大纲、补充资料
-```
-
-然后执行：
+课程发布分支已包含向量索引和章节引导。配置 `.env` 后可直接启动：
 
 ```powershell
-python -m app.rag
-python scripts/generate_chapter_guidance.py
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
@@ -37,7 +33,14 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 http://127.0.0.1:8000
 ```
 
-本仓库不包含课程 PPT、教材、真实 API Key 或本地向量索引。请使用自己的课程资料和 API Key。
+如教师更新课程资料，再将 PPT/PDF 放入 `knowledge/` 后重新运行：
+
+```powershell
+python -m app.rag
+python scripts/generate_chapter_guidance.py
+```
+
+本仓库不包含课程 PPT、教材或真实 API Key。请使用自己的 API Key。
 
 ## 主要功能
 

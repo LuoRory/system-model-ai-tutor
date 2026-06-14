@@ -1,0 +1,707 @@
+{
+  "version": 1,
+  "generated_at": "2026-06-13T10:09:59.021567+00:00",
+  "model": "deepseek-chat",
+  "chapters": [
+    {
+      "id": "2-Laplace Transform",
+      "title": "2-Laplace Transform",
+      "source": "knowledge/slides/ME2232-Lecture-2-Laplace Transform.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "什么是Laplace Transform的定义？它要求时间函数f(t)满足哪些条件？",
+            "为什么说Laplace Transform可以简化线性系统的时域微分方程求解？"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "请列出Laplace Transform的线性定理（Theorem of Linearity）和微分定理（Theorem of Derivative）的公式。",
+            "如何利用Laplace Transform的终值定理（Final Value Theorem）和初值定理（Initial Value Theorem）分析系统稳态和初始行为？"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "对于单位阶跃函数（Unity Step Function），其Laplace Transform是什么？请写出推导过程。",
+            "已知f(t)=e^{-at}，求其Laplace Transform，并说明a为常数时的结果。"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "Laplace Transform的卷积定理（Convolution Theorem）如何表述？它在系统响应分析中有什么作用？",
+            "请解释Laplace Transform的时延定理（Theorem of Time-Delay）并给出一个简单应用例子。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3-Inverse Laplace Transform for Solving ODEs",
+      "title": "3-Inverse Laplace Transform for Solving ODEs",
+      "source": "knowledge/slides/ME2232-Lecture-3-Inverse Laplace Transform for Solving ODEs.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "什么是Inverse Laplace Transform？它为什么用于求解ODE？",
+            "什么是proper rational function？为什么物理系统的s域表达式通常是proper rational function？"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "Partial Fraction Expansion中，如何处理different real poles的情况？请给出公式。",
+            "Partial Fraction Expansion中，如何处理conjugate complex poles的情况？请给出步骤。"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "Example 1中，如何计算F(s)=1/(s(s+2))的inverse Laplace transform？请写出详细步骤。",
+            "Example 5中，如何用Laplace Transform求解ODE y''+3y'+2y=0，初始条件y(0)=1, y'(0)=0？请写出完整过程。"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "求解线性ODE时，使用Inverse Laplace Transform的三个基本步骤是什么？",
+            "如何用Final Value Theorem (FVT)验证Example 5中稳态解的正确性？"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4-Physical Modeling and Transfer Function",
+      "title": "4-Physical Modeling and Transfer Function",
+      "source": "knowledge/slides/ME2232-Lecture-4-Physical Modeling and Transfer Function.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "什么是Mathematical Model？它有哪些主要形式（如time-domain、s-domain、frequency-domain）？",
+            "Transfer Function的定义是什么？它适用于哪些类型的系统？"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "如何通过Laplace Transform在zero initial conditions下推导系统的Transfer Function？",
+            "在Mechanical Translational System中，如何利用Newton's 2nd Law建立微分方程并得到Transfer Function？"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "对于RLC Circuit Network，如何从电路方程推导出系统的Transfer Function？",
+            "给定一个机械系统，外力f(t)为输入，位移x2(t)为输出，如何消除中间变量得到Transfer Function？"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "Transfer Function的poles和zeros如何影响系统的动态特性？",
+            "Impulse Response与Transfer Function有什么关系？如何利用impulse response进行system identification？"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5-Block Diagram",
+      "title": "5-Block Diagram",
+      "source": "knowledge/slides/ME2232-Lecture-5-Block Diagram.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "什么是Block Diagram中的Functional Block？它和物理组件有什么区别？",
+            "在Block Diagram中，Summing Point和Branch Point分别有什么作用？"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "如何利用Cascaded Connection规则简化多个串联的Functional Block？请给出Transfer Function的公式。",
+            "Feedback Elimination Rule中，Negative Feedback和Positive Feedback的Transfer Function公式分别是什么？"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "在Example 1中，如何通过Block Diagram Simplification得到系统的Transfer Function？",
+            "对于2nd-Order RC Branch的Block Diagram，如何绘制并简化？"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "Open-Loop Transfer Function和Closed-Loop Transfer Function的定义分别是什么？",
+            "System Characteristic Function的极点为什么与输入和输出的位置无关？"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6-Signal Flow Graph",
+      "title": "6-Signal Flow Graph",
+      "source": "knowledge/slides/ME2232-Lecture-6-Signal Flow Graph.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "什么是 Signal Flow Graph 中的 Node 和 Branch？它们分别代表什么？",
+            "Forward Path 和 Loop 的定义是什么？如何区分它们？"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "Mason's Gain Formula 的步骤是什么？如何计算 characteristic equation Δ？",
+            "如何从 Block Diagram 转换为 Signal Flow Graph？需要注意哪些细节？"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "在幻灯片 17 的例题中，如何识别 forward paths 和 individual loops？",
+            "对于幻灯片 19 的例题，如何计算 nontouching loops 和 cofactors？"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "Signal Flow Graph 有哪些基本性质？它适用于哪些系统？",
+            "如何判断两个 Loop 是 nontouching loops？请举例说明。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "7-Physical System Modeling",
+      "title": "7-Physical System Modeling",
+      "source": "knowledge/slides/ME2232-Lecture-7-Physical System Modeling.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "机械系统建模中的三个关键元素 Mass、Spring 和 Damper 分别代表什么物理意义？",
+            "什么是 Complex Impedance？它在电气系统建模中有什么作用？"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "机械系统数学建模的 5 个步骤是什么？请简要说明每一步的内容。",
+            "如何利用 Kirchhoff's Law 和 Ohm's Law 推导 cascaded circuit 的 Transfer Function？"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "在 Example 3-3 中，如何从运动方程推导出系统的 Transfer Function？",
+            "在 Example A-3-9 中，如何推导 DC servo motor 的 open-loop transfer function？"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "请列出机械系统和电气系统建模中各自的关键元素和 governing functions。",
+            "DC servo motor 建模中涉及哪些物理定律？它们分别描述了哪些关系？"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8-System Linearization",
+      "title": "8-System Linearization",
+      "source": "knowledge/slides/ME2232-Lecture-8-System Linearization.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "什么是非线性系统？请举例说明典型的非线性系统类型，如Saturation、Dead-Zone等。",
+            "线性系统满足叠加原理（Superposition），请解释叠加原理的含义及其在系统分析中的重要性。"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "如何使用Taylor Series Method对单变量非线性方程进行线性化？请写出其增量方程（Increment Equation）的推导步骤。",
+            "对于多变量非线性函数，如何通过Taylor级数展开得到线性化模型？请说明偏导数项的作用。"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "对于单摆（Simple Pendulum）的非线性方程，如何找到其平衡点（Equilibrium Point）并推导线性化模型？",
+            "在倒立摆（Inverted Pendulum）示例中，如何对旋转运动和水平运动方程进行线性化？请写出增量方程。"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "线性化方法基于小扰动假设（Small Perturbation Method），请解释为什么变量需在稳态值附近有足够小的偏差？",
+            "线性化后的增量方程（Incremental Equation）的数学意义是什么？为什么其初始条件为零？"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9-1st and 2nd order Systems",
+      "title": "9-1st and 2nd order Systems",
+      "source": "knowledge/slides/ME2232-Lecture-9-1st and 2nd order Systems.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "什么是一阶系统（first-order system）的标准形式？它的闭环极点（closed-loop pole）在哪里？",
+            "二阶系统（second-order system）的阻尼比（damping ratio ζ）和自然频率（undamped natural frequency ωn）如何影响其动态特性？"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "一阶系统在单位阶跃输入（unity step input）下的响应公式是什么？如何根据响应曲线识别时间常数（time constant T）？",
+            "二阶系统在欠阻尼（underdamped）情况下的单位阶跃响应公式是什么？其中衰减系数（attenuation coefficient）和阻尼自然频率（damped natural frequency）如何计算？"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "给定一阶系统的传递函数为 G(s)=1/(Ts+1)，当 T=0.5 时，计算单位阶跃响应的调节时间（settling time，误差<2%）。",
+            "一个二阶系统的阻尼比 ζ=0.5，自然频率 ωn=10 rad/s，求其单位阶跃响应的超调量（overshoot）和峰值时间（peak time）。"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "一阶系统在单位斜坡输入（ramp input）下的稳态误差（steady-state error）是多少？为什么？",
+            "二阶系统在负阻尼（negative damping）情况下，其极点（poles）有何特征？为什么系统会不稳定（instable）？"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "10-Transient Specifications of 2nd order Systems",
+      "title": "10-Transient Specifications of 2nd order Systems",
+      "source": "knowledge/slides/ME2232-Lecture-10-Transient Specifications of 2nd order Systems.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "什么是二阶欠阻尼系统的瞬态响应指标，如 rise time tr、peak time tp、maximum overshoot Mp 和 settling time ts？",
+            "在 s 平面上，极点位置如何影响二阶系统的瞬态响应特性？"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "如何根据阻尼比 ζ 和自然频率 ωn 计算欠阻尼二阶系统的 peak time tp 和 maximum overshoot Mp？",
+            "如何利用 dominant poles 的概念将高阶系统近似为二阶系统？"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "Example 1 中，已知最大超调量 Mp=20% 和峰值时间 tp=1 秒，如何求解增益 K 和 Kh 以及 rise time tr 和 settling time ts？",
+            "Example 2 中，如何通过更换弹簧来降低系统的 overshoot 至 16% 以下？"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "增加一个额外的零点对二阶系统的瞬态响应曲线有何影响？在什么情况下该零点没有影响？",
+            "如何判断一个线性闭环系统是否稳定？极点位置与稳定性的关系是什么？"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "11-Stability Analysis of Systems",
+      "title": "11-Stability Analysis of Systems",
+      "source": "knowledge/slides/ME2232-Lecture-11-Stability Analysis of Systems.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "什么是BIBO稳定性？为什么电容驱动电流源的例子不是BIBO稳定的？",
+            "系统稳定性与输入和零点有什么关系？为什么说稳定性是系统自身的属性？"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "如何通过Routh-Hurwitz Criterion判断系统的绝对稳定性？请列出主要步骤。",
+            "当Routh Array的第一列出现零元素时，应该如何处理？请说明替换方法。"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "在Example 2中，如何确定使系统稳定的K值范围？请写出特征方程和Routh Array。",
+            "在Example 4的相对稳定性分析中，如何通过变量替换s = z - 1来判断系统在s=-1右侧的极点个数？"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "系统稳定的充要条件是什么？为什么说所有特征根必须具有负实部？",
+            "Routh Array中出现全零行时，如何构造辅助方程并求解对称分布的根？"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "12-Steady-State Error of Feedback Control Systems",
+      "title": "12-Steady-State Error of Feedback Control Systems",
+      "source": "knowledge/slides/ME2232-Lecture-12-Steady-State Error of Feedback Control Systems.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "什么是反馈控制系统的稳态误差（steady-state error）？它主要受哪些因素影响？",
+            "在 unity feedback system 中，error 和 deviation 有什么区别？为什么通常用 deviation 来评估系统性能？"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "如何根据开环传递函数 G(s)H(s) 中积分器的个数确定系统类型（system type）？",
+            "静态误差常数（static error constants）包括哪些？它们分别对应什么类型的输入信号？"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "对于一个 Type-II 系统，如何利用 LTI 系统的齐次性和叠加性计算稳态误差？请结合 PPT 中的例题说明。",
+            "在 Type-I 系统中，增加开环增益 K 如何影响稳态误差？为什么 K 不能无限增大？"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "Type-0、Type-I 和 Type-II 系统分别对阶跃、斜坡和抛物线输入信号的稳态误差有何特点？",
+            "减少稳态误差的常用方法有哪些？这些方法可能带来什么系统稳定性问题？"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "13-PID Controllers",
+      "title": "13-PID Controllers",
+      "source": "knowledge/slides/ME2232-Lecture-13-PID Controllers.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "什么是PID控制器中的积分控制作用？它如何影响系统的稳态误差？",
+            "为什么微分控制不能单独使用，通常需要与比例或比例积分控制结合？"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "如何使用Ziegler-Nichols方法的第一种规则（基于S形响应曲线）确定PID参数Kp、Ti和Td？",
+            "在Ziegler-Nichols方法的第二种规则中，如何通过临界增益Kcr和振荡周期Pcr计算PID参数？"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "在例8-1中，使用Ziegler-Nichols方法第二种规则设计PID控制器后，为什么最大超调量MP=62%大于25%？如何通过调整Ti和Td来减小超调量？",
+            "对于A-5-23中的速度控制系统，如何分析其对单位阶跃扰动扭矩的稳态响应？"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "积分控制如何改变系统类型并影响稳态误差？纯积分控制可能导致什么稳定性问题？",
+            "微分控制如何影响二阶系统的阻尼比？在比例微分控制中，如何通过调整Kd和Kp改善系统性能？"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "14-Frequency Response",
+      "title": "14-Frequency Response",
+      "source": "knowledge/slides/ME2232-Lecture-14-Frequency Response.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "什么是频率响应（Frequency Response）？它如何从正弦输入测试中获得？",
+            "为什么在系统建模和分析中需要频域方法（Frequency-Domain Methods）？"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "如何从传递函数（Transfer Function）推导稳态输出对正弦输入的频率响应？",
+            "Bode Plot（对数坐标图）和Nyquist Plot（极坐标图）分别如何绘制？"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "对于一阶系统（1st-order System），如何计算其频率响应？请举例说明。",
+            "相位超前/滞后补偿元件（Phase-Lead/Lag Compensation Element）的频率响应如何分析？"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "典型LTI系统的频率响应图（如增益、积分、微分、一阶惯性等）有何特征？",
+            "振荡环节（Oscillation Element）的Bode Plot中，共振频率（Resonance Frequency）和峰值如何计算？"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "15-Midterm Review",
+      "title": "15-Midterm Review",
+      "source": "knowledge/slides/ME2232-Lecture-15-Midterm Review.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "什么是Laplace Transform，它在求解Time-Domain ODEs中起什么作用？",
+            "什么是Dominant Poles，它们如何影响High-Order Systems的瞬态响应？"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "如何使用Partial Fraction Expansion进行Inverse Laplace Transform？",
+            "如何应用Mason's Gain Formula简化Signal Flow Graph并求Transfer Function？"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "在Example 3-4中，如何推导Multi-Body Mechanical System的数学模型？",
+            "在Example 3-5中，如何使用Taylor Series Method对Inverted Pendulum进行线性化？"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "如何通过Routh-Hurwitz Stability Criterion判断系统稳定性？",
+            "对于Unity Feedback Control System，如何计算Steady-State Error并减少它？"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "16-Sketch Frequency Response Plots",
+      "title": "16-Sketch Frequency Response Plots",
+      "source": "knowledge/slides/ME2232-Lecture-16-Sketch Frequency Response Plots.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "什么是Minimum-Phase Systems？它有哪些关键性质？",
+            "在Nyquist Plot中，起始点和终止点分别由什么决定？"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "如何将开环传递函数分解为基本环节的乘积，并分别计算每个环节的幅频和相频响应？",
+            "在Bode Plot中，如何根据转折频率和初始斜率逐步绘制幅频渐近线？"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "给定一个Type-0系统，仅含惯性环节，请描述其Nyquist Plot的起始点和终止点特征。",
+            "如何从Bode Plot的幅频曲线估计系统的传递函数？请举例说明步骤。"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "Nyquist Plot和Bode Plot在绘制方法和信息表达上有哪些主要区别？",
+            "对于一个Minimum-Phase系统，其低频段幅频特性与系统类型（Type）和DC Gain有何关系？"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "17-Nyquist Criterion and Stability Margin",
+      "title": "17-Nyquist Criterion and Stability Margin",
+      "source": "knowledge/slides/ME2232-Lecture-17-Nyquist Criterion and Stability Margin.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "Nyquist Criterion 如何利用开环频率响应判断闭环系统稳定性？",
+            "什么是 Cauchy's Argument Principle，它在 Nyquist Criterion 中起什么作用？"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "Nyquist Criterion 中 N、P、Z 分别代表什么？如何通过它们判断系统稳定性？",
+            "如何计算 Phase Margin 和 Gain Margin？它们与 Nyquist 图上的 (-1, j0) 点有何关系？"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "在 Example 7-14 中，开环传递函数为 K/(s(s+1)(s+2))，如何通过 Nyquist 图判断系统稳定性？",
+            "在 Example 2 中，当 P=1 时，如何利用 Nyquist Criterion 确定 K 的取值范围使闭环系统稳定？"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "对于最小相位系统，Nyquist 图不包围 (-1, j0) 点是否一定意味着闭环系统稳定？为什么？",
+            "Phase Margin 在 30° 到 60° 之间且 Gain Margin 大于 6 dB 时，系统性能通常如何？"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "18-Control System Design via Frequency Response",
+      "title": "18-Control System Design via Frequency Response",
+      "source": "knowledge/slides/ME2232-Lecture-18-Control System Design via Frequency Response.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "什么是开环频率响应中的phase margin？它如何影响闭环系统的瞬态响应？",
+            "在频率域设计中，为什么低频段需要高增益，而中频段斜率应接近-20 dB/dec？"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "如何根据标准二阶系统的开环传递函数推导出phase margin与damping ratio的关系？",
+            "在lead compensation设计中，如何计算最大相位超前角φ_m和参数α？"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "在Example 7-26中，如何通过lead compensation确定新的增益穿越频率和相位裕度？",
+            "在Example 7-27中，为什么lead compensation无法满足要求，而lag compensation可以？"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "请简述lead compensation和lag compensation在改善系统性能方面的主要区别。",
+            "在lag-lead compensation设计中，如何结合lead和lag部分来同时改善响应速度和稳态精度？"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "19-Modeling in State Space",
+      "title": "19-Modeling in State Space",
+      "source": "knowledge/slides/ME2232-Lecture-19-Modeling in State Space.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "什么是State？State Variables和State Vector在State Space Modeling中分别代表什么？",
+            "为什么State Space Representation不唯一，但state variables的数量是固定的？"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "如何从系统的微分方程推导出State-Space Equations的vector-matrix形式？",
+            "在Controllable Canonical Form中，如何选择state variables并写出state equations和output equation？"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "在Example 2-2的M-K-B机械系统中，如何定义state variables并得到state equations和output equation？",
+            "在Example 9-1中，如何为给定的transfer function分别构建Controllable、Observable和Diagonal canonical form？"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "State-Space Representation与Transfer Function之间有什么关系？如何从state-space equations计算transfer function？",
+            "为什么系统的eigenvalues在nonsingular state transformation下保持不变？如何通过eigenvectors进行Diagonal Transformation？"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "20-Time Domain Analysis in State Space",
+      "title": "20-Time Domain Analysis in State Space",
+      "source": "knowledge/slides/ME2232-Lecture-20-Time Domain Analysis in State Space.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "什么是状态转移矩阵 (State Transition Matrix)？它在线性时不变系统分析中有什么作用？",
+            "请解释可控性 (Controllability) 和可观性 (Observability) 的基本概念，并说明它们分别回答什么问题。"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "如何通过Laplace变换方法求解齐次状态方程 (Homogeneous State Equations) 的解？请写出关键公式。",
+            "对于连续时间系统，完全状态可控 (Complete State Controllability) 的充要条件是什么？请用可控性矩阵 (Controllability Matrix) 的秩条件表示。"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "在Example 9-5中，如何计算给定系统的状态转移矩阵及其逆矩阵？请展示具体步骤。",
+            "在Example 9-12中，如何判断一个系统是否完全状态可控？请举例说明可控与不可控的情况。"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "请简述对偶原理 (Principle of Duality) 的内容，并说明它如何联系可控性和可观性。",
+            "什么是可稳性 (Stabilizability) 和可检测性 (Detectability)？它们与部分可控或部分可观系统有什么关系？"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "21-Control System Design in State Space",
+      "title": "21-Control System Design in State Space",
+      "source": "knowledge/slides/ME2232-Lecture-21-Control System Design in State Space.pptx",
+      "groups": [
+        {
+          "title": "概念理解",
+          "questions": [
+            "什么是状态反馈控制律（state feedback control law）？它在调节器系统（regulator system）中的控制目标是什么？",
+            "为什么需要状态观测器（state observer）？全阶状态观测器（full-order state observer）和降阶状态观测器（reduced-order state observer）有什么区别？"
+          ]
+        },
+        {
+          "title": "方法与公式",
+          "questions": [
+            "极点配置（pole placement）的三种方法（变换矩阵法、直接代入法、Ackermann公式）分别是什么？请简述每种方法的步骤。",
+            "设计全阶状态观测器时，如何利用Ackermann公式计算观测器增益（observer gain）？观测器极点应如何选择？"
+          ]
+        },
+        {
+          "title": "例题练习",
+          "questions": [
+            "在Example 10-1中，如何检查系统的可控性（controllability）？并计算状态反馈增益（state feedback gain）K。",
+            "在Example 10-6中，如何检查系统的可观性（observability）？并计算观测器增益（observer gain）Ke。"
+          ]
+        },
+        {
+          "title": "复习自测",
+          "questions": [
+            "极点配置和观测器设计是否相互独立？为什么？闭环系统的特征方程（characteristic equation）如何体现这种独立性？",
+            "基于观测器的控制器（observer-based controller）的两种配置（前馈路径和反馈路径）有何区别？哪种配置响应更快？"
+          ]
+        }
+      ]
+    }
+  ]
+}
