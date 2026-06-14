@@ -3,15 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>《模型分析与系统控制》AI 助教</title>
+    <title>课程 AI 助教</title>
     <link rel="stylesheet" href="/static/styles.css" />
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="/">《模型分析与系统控制》AI 助教</a>
+      <a id="brandLink" class="brand" href="/">课程 AI 助教</a>
       <nav class="nav">
         <a href="/" aria-current="page">课程问答</a>
         <a href="/static/tools.html">概念可视化</a>
+        <a href="/setup">设置</a>
       </nav>
     </header>
 
@@ -26,19 +27,18 @@
         </section>
 
         <section class="panel compact">
-          <h2>资料范围</h2>
-          <p>优先基于每章 PPT、教材和课程大纲回答，并显示可核对的来源位置。</p>
+          <h2 id="materialScopeTitle">资料范围</h2>
+          <p id="materialScopeText">优先基于课程资料回答，并显示可核对的来源位置。</p>
         </section>
       </aside>
 
       <section class="chat-workspace">
         <div class="chat-header">
           <div>
-            <h1>课程答疑</h1>
-            <p>适合询问概念、模型假设、公式含义、例题思路和 PPT 内容。</p>
+            <h1 id="chatTitle">课程答疑</h1>
+            <p id="chatSubtitle">适合询问概念、模型假设、公式含义、例题思路和课程资料内容。</p>
           </div>
           <div class="header-actions">
-            <button type="button" id="settingsButton" class="secondary">备用 Key</button>
             <button type="button" id="clearButton" class="secondary">清空会话</button>
           </div>
         </div>
@@ -72,42 +72,6 @@
         </form>
       </section>
     </main>
-
-    <dialog id="settingsDialog" class="settings-dialog">
-      <form method="dialog" class="settings-panel">
-        <div class="settings-head">
-          <div>
-            <h2>个人备用 API Key</h2>
-            <p>默认使用课程服务器额度，推荐使用个人 API Key。</p>
-            <p>具体申请个人 API Key 可参考教程文档：
-                <a href="https://chat.sjtu.edu.cn/docs" target="_blank" rel="noopener noreferrer" style="color: blue;">https://chat.sjtu.edu.cn/docs</a>
-            </p>
-            <p style="color:darkgrey;">如有问题可发送邮件至：luo_rui@sjtu.edu.cn</p>
-          </div>
-          <button type="submit" class="ghost">关闭</button>
-        </div>
-
-        <section class="settings-grid">
-          <div class="settings-section">
-            <h3>对话模型</h3>
-            <label>Base URL<input id="chatBaseUrl" type="text" readonly /></label>
-            <label>Model<select id="chatModel"></select></label>
-            <label>个人 API Key<input id="chatApiKey" type="password" autocomplete="off" /></label>
-          </div>
-          <div class="settings-section">
-            <h3>图片模型</h3>
-            <label>Base URL<input id="visionBaseUrl" type="text" readonly /></label>
-            <label>Model<select id="visionModel"></select></label>
-            <label>个人 API Key<input id="visionApiKey" type="password" autocomplete="off" /></label>
-          </div>
-        </section>
-
-        <div class="settings-actions">
-          <button type="button" id="resetSettingsButton" class="secondary">恢复默认</button>
-          <button type="button" id="saveSettingsButton">保存设置</button>
-        </div>
-      </form>
-    </dialog>
 
     <script>
       window.MathJax = {

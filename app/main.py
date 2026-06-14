@@ -1,58 +1,35 @@
 from __future__ import annotations
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app.config import ModelEndpoint, PAGES_DIR, STATIC_DIR, get_settings
 from app.course import build_chapter_payload, list_tools
+from app.course_config import model_options as configured_model_options
+from app.course_config import public_course_config
 from app.rag import RAGService
+from app.setup import (
+    require_local_request,
+    save_materials,
+    setup_status,
+    start_build_task,
+    test_model,
+    list_remote_models,
+    write_course_config,
+    write_model_config,
+    current_model_config,
+    build_state,
+)
 
 
-app = FastAPI(title="Campus LAN RAG Q&A")
+app = FastAPI(title="Course AI Tutor")
 rag_service = RAGService()
-settings = get_settings()
 
 MAX_IMAGES = 3
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 ALLOWED_IMAGE_MIME_TYPES = {"image/png", "image/jpeg", "image/webp"}
-
-CHAT_MODEL_OPTIONS = [
-    {
-        "value": "deepseek-chat",
-        "label": "DeepSeek V3.2 (常规)",
-        "mode": "非思考模式",
-        "description": "通用文本处理",
-    },
-    {
-        "value": "deepseek-reasoner",
-        "label": "DeepSeek V3.2 (推理)",
-        "mode": "深度思考模式",
-        "description": "复杂逻辑深度推理",
-    },
-    {
-        "value": "minimax-m2.5",
-        "label": "MiniMax M2.5",
-        "mode": "文本生成",
-        "description": "通用文本处理",
-    },
-    {
-        "value": "qwen3coder",
-        "label": "Qwen3Coder",
-        "mode": "文本生成",
-        "description": "编程",
-    },
-]
-
-VISION_MODEL_OPTIONS = [
-    {
-        "value": "qwen3vl",
-        "label": "Qwen3VL",
-        "mode": "多模态处理",
-        "description": "图像理解",
-    },
-]
 
 
 class ClientEndpointConfig(BaseModel):
@@ -79,8 +56,20 @@ class ChatResponse(BaseModel):
 
 
 @app.get("/")
-async def index() -> FileResponse:
+async def index() -> Response:
+    if setup_status()["needs_setup"]:
+        return RedirectResponse("/setup")
     return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/setup")
+async def setup_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "setup.html")
+
+
+@app.get("/api/course-config")
+async def course_config() -> dict[str, object]:
+    return public_course_config()
 
 
 @app.get("/api/tools")
@@ -95,8 +84,21 @@ async def chapters() -> list[dict[str, object]]:
 
 @app.get("/api/model-options")
 async def model_options() -> dict[str, object]:
+    try:
+        settings = get_settings()
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"type": "setup_required", "message": str(exc)},
+        ) from exc
+    chat_models = configured_model_options("chat", settings.chat_endpoint.model)
+    vision_models = configured_model_options("vision", settings.vision_endpoint.model)
     return {
         "defaults": {
+            "embedding": {
+                "base_url": settings.embedding_endpoint.normalized_base_url,
+                "model": settings.embedding_endpoint.model,
+            },
             "chat": {
                 "base_url": settings.chat_endpoint.normalized_base_url,
                 "model": settings.chat_endpoint.model,
@@ -107,8 +109,8 @@ async def model_options() -> dict[str, object]:
             },
         },
         "models": {
-            "chat": CHAT_MODEL_OPTIONS,
-            "vision": VISION_MODEL_OPTIONS,
+            "chat": chat_models,
+            "vision": vision_models,
         },
         "limits": {"max_images": MAX_IMAGES, "max_image_mb": 5},
     }
@@ -117,12 +119,16 @@ async def model_options() -> dict[str, object]:
 @app.post("/api/chat", response_model=ChatResponse)
 async def chat(payload: ChatRequest) -> ChatResponse:
     try:
+        settings = get_settings()
         validate_images(payload.images)
         chat_endpoint = (
             resolve_client_endpoint(
                 payload.client_config.chat,
                 settings.chat_endpoint,
-                {model["value"] for model in CHAT_MODEL_OPTIONS},
+                {
+                    model["value"]
+                    for model in configured_model_options("chat", settings.chat_endpoint.model)
+                },
             )
             if payload.client_config and payload.client_config.chat
             else None
@@ -131,7 +137,10 @@ async def chat(payload: ChatRequest) -> ChatResponse:
             resolve_client_endpoint(
                 payload.client_config.vision,
                 settings.vision_endpoint,
-                {model["value"] for model in VISION_MODEL_OPTIONS},
+                {
+                    model["value"]
+                    for model in configured_model_options("vision", settings.vision_endpoint.model)
+                },
             )
             if payload.client_config and payload.client_config.vision
             else None
@@ -174,6 +183,76 @@ async def chat(payload: ChatRequest) -> ChatResponse:
             for source in sources
         ],
     )
+
+
+@app.get("/api/setup/status")
+async def api_setup_status(request: Request) -> dict[str, object]:
+    require_local_request(request)
+    return setup_status()
+
+
+@app.post("/api/setup/course-config")
+async def api_setup_course_config(
+    payload: dict[str, object], request: Request
+) -> dict[str, object]:
+    require_local_request(request)
+    return write_course_config(payload)
+
+
+@app.post("/api/setup/model-config")
+async def api_setup_model_config(
+    payload: dict[str, object], request: Request
+) -> dict[str, object]:
+    require_local_request(request)
+    return write_model_config(payload)
+
+
+@app.get("/api/setup/model-config")
+async def api_setup_get_model_config(request: Request) -> dict[str, object]:
+    require_local_request(request)
+    return current_model_config()
+
+
+@app.post("/api/setup/test-model")
+async def api_setup_test_model(
+    payload: dict[str, str], request: Request
+) -> dict[str, object]:
+    require_local_request(request)
+    kind = payload.get("kind")
+    if kind not in {"embedding", "chat", "vision"}:
+        raise HTTPException(status_code=400, detail="kind 必须是 embedding、chat 或 vision。")
+    try:
+        return await test_model(kind)
+    except Exception as exc:
+        return {"ok": False, "message": str(exc)}
+
+
+@app.post("/api/setup/list-models")
+async def api_setup_list_models(
+    payload: dict[str, object], request: Request
+) -> dict[str, object]:
+    require_local_request(request)
+    return await list_remote_models(payload)
+
+
+@app.post("/api/setup/upload-materials")
+async def api_setup_upload_materials(
+    request: Request, files: list[UploadFile] = File(...)
+) -> dict[str, object]:
+    require_local_request(request)
+    return await save_materials(files)
+
+
+@app.post("/api/setup/build")
+async def api_setup_build(request: Request) -> dict[str, object]:
+    require_local_request(request)
+    return await start_build_task(rag_service)
+
+
+@app.get("/api/setup/build-status")
+async def api_setup_build_status(request: Request) -> dict[str, object]:
+    require_local_request(request)
+    return build_state.snapshot()
 
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

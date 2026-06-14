@@ -14,6 +14,7 @@ STATIC_DIR = ROOT_DIR / "static"
 PAGES_DIR = STATIC_DIR / "pages"
 
 load_dotenv(ROOT_DIR / ".env")
+ENV_FILE = ROOT_DIR / ".env"
 
 
 class Settings(BaseSettings):
@@ -61,11 +62,14 @@ def get_settings() -> Settings:
     return settings
 
 
+def get_settings_unchecked() -> Settings:
+    return Settings()
+
+
 def validate_settings(settings: Settings) -> None:
     endpoints = {
         "EMBEDDING": settings.embedding_endpoint,
         "CHAT": settings.chat_endpoint,
-        "VISION": settings.vision_endpoint,
     }
     missing: list[str] = []
     for prefix, endpoint in endpoints.items():
@@ -78,6 +82,29 @@ def validate_settings(settings: Settings) -> None:
     if missing:
         names = ", ".join(missing)
         raise RuntimeError(f"正式上线配置缺失：{names}。请检查 .env。")
+
+
+def missing_required_settings(settings: Settings, include_vision: bool = False) -> list[str]:
+    endpoints = {
+        "EMBEDDING": settings.embedding_endpoint,
+        "CHAT": settings.chat_endpoint,
+    }
+    if include_vision:
+        endpoints["VISION"] = settings.vision_endpoint
+    missing: list[str] = []
+    for prefix, endpoint in endpoints.items():
+        if not endpoint.base_url.strip():
+            missing.append(f"{prefix}_BASE_URL")
+        if not endpoint.api_key.strip():
+            missing.append(f"{prefix}_API_KEY")
+        if not endpoint.model.strip():
+            missing.append(f"{prefix}_MODEL")
+    return missing
+
+
+def clear_settings_cache() -> None:
+    get_settings.cache_clear()
+    load_dotenv(ENV_FILE, override=True)
 
 
 class ModelEndpoint(BaseModel):

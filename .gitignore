@@ -10,4 +10,5 @@ knowledge/**
 !knowledge/reference/
 !knowledge/slides/.gitkeep
 !knowledge/reference/.gitkeep
-data/chapter_guidance.json
+data/course_config.json
+data/course_guidance.json

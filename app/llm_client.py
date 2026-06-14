@@ -4,10 +4,11 @@ import json
 
 import httpx
 
+from app.course_config import load_course_config
 from app.config import ModelEndpoint, Settings
 from app.prompts import (
-    COURSE_ASSISTANT_SYSTEM_PROMPT,
     VISION_TRANSCRIPTION_SYSTEM_PROMPT,
+    build_course_assistant_system_prompt,
     build_text_user_prompt,
     build_vision_user_text,
 )
@@ -61,7 +62,10 @@ class OpenAICompatibleClient:
         payload = {
             "model": self.endpoint.model,
             "messages": [
-                {"role": "system", "content": COURSE_ASSISTANT_SYSTEM_PROMPT},
+                {
+                    "role": "system",
+                    "content": build_course_assistant_system_prompt(load_course_config()),
+                },
                 {"role": "user", "content": user_prompt},
             ],
             "temperature": 0.2,
@@ -120,7 +124,10 @@ class OpenAICompatibleClient:
         payload = {
             "model": self.endpoint.model,
             "messages": [
-                {"role": "system", "content": COURSE_ASSISTANT_SYSTEM_PROMPT},
+                {
+                    "role": "system",
+                    "content": build_course_assistant_system_prompt(load_course_config()),
+                },
                 {"role": "user", "content": build_multimodal_content(text, images)},
             ],
             "temperature": 0.2,
@@ -170,6 +177,8 @@ def parse_openai_json(response: httpx.Response, endpoint: str) -> dict:
         raise RuntimeError(f"embeddings 返回缺少 data 字段：{body_preview}")
     if endpoint == "chat/completions" and "choices" not in data:
         raise RuntimeError(f"chat/completions 返回缺少 choices 字段：{body_preview}")
+    if endpoint == "models" and not any(key in data for key in ("data", "models")):
+        raise RuntimeError(f"models 返回缺少 data/models 字段：{body_preview}")
     return data
 
 

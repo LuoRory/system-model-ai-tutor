@@ -13,17 +13,17 @@ ChatHistoryItem = dict[str, str]
 
 class RAGService:
     def __init__(self) -> None:
-        self.settings = get_settings()
         self.store = VectorStore(STORAGE_DIR)
         self.store.load()
 
     async def rebuild_index(self) -> dict[str, int]:
+        settings = get_settings()
         chunks = build_chunks(KNOWLEDGE_DIR)
         if not chunks:
             self.store.save([], [])
             return {"documents": 0, "chunks": 0}
 
-        client = OpenAICompatibleClient(self.settings, self.settings.embedding_endpoint)
+        client = OpenAICompatibleClient(settings, settings.embedding_endpoint)
         embeddings: list[list[float]] = []
         batch_size = 32
         for start in range(0, len(chunks), batch_size):
@@ -48,12 +48,13 @@ class RAGService:
         if not self.store.items:
             raise RuntimeError("知识库索引为空，请在部署机器运行 python -m app.rag 重建索引。")
 
-        embedding_client = OpenAICompatibleClient(self.settings, self.settings.embedding_endpoint)
+        settings = get_settings()
+        embedding_client = OpenAICompatibleClient(settings, settings.embedding_endpoint)
         answer_question = question
         image_summary = ""
         if images:
             vision_client = OpenAICompatibleClient(
-                self.settings, vision_endpoint or self.settings.vision_endpoint
+                settings, vision_endpoint or settings.vision_endpoint
             )
             image_summary = await vision_client.describe_images(question, images)
             answer_question = "\n".join([question.strip(), image_summary]).strip()
@@ -63,7 +64,7 @@ class RAGService:
         context = format_context(results)
         if images:
             vision_client = OpenAICompatibleClient(
-                self.settings, vision_endpoint or self.settings.vision_endpoint
+                settings, vision_endpoint or settings.vision_endpoint
             )
             answer = await vision_client.vision_answer(
                 question=question,
@@ -75,7 +76,7 @@ class RAGService:
             )
         else:
             chat_client = OpenAICompatibleClient(
-                self.settings, chat_endpoint or self.settings.chat_endpoint
+                settings, chat_endpoint or settings.chat_endpoint
             )
             answer = await chat_client.chat(
                 question, context, chapter=chapter, history=history or []

@@ -5,46 +5,17 @@ from pathlib import Path
 import re
 
 from app.config import DATA_DIR, PAGES_DIR
+from app.course_config import guidance_groups, load_course_config
 
 
-GUIDANCE_FILE = DATA_DIR / "chapter_guidance.json"
-GROUP_TITLES = ["概念理解", "方法与公式", "例题练习", "复习自测"]
-DEFAULT_GROUPS = [
-    {
-        "title": "概念理解",
-        "questions": [
-            "这一章的核心概念是什么？请用适合初学者的方式解释。",
-            "这一章有哪些容易混淆的概念？请对比说明。",
-        ],
-    },
-    {
-        "title": "方法与公式",
-        "questions": [
-            "请根据课程 PPT 梳理这一章的公式或推导思路。",
-            "这一章有哪些常见模型假设？这些假设分别意味着什么？",
-        ],
-    },
-    {
-        "title": "例题练习",
-        "questions": [
-            "请给我一个适合复习这一章的例题思路。",
-            "如果遇到这一章的计算题，通常应该按什么步骤分析？",
-        ],
-    },
-    {
-        "title": "复习自测",
-        "questions": [
-            "请用几个问题帮我检查是否理解了这一章。",
-            "复习这一章时，最应该回到 PPT 哪些内容核对？",
-        ],
-    },
-]
+GUIDANCE_FILE = DATA_DIR / "course_guidance.json"
 
 
 def build_chapter_payload(chapters: list[str]) -> list[dict[str, object]]:
     guidance = load_chapter_guidance()
+    chapter_ids = set(chapters) | set(guidance.keys())
     ordered = ["全部章节"] + sorted(
-        [chapter for chapter in chapters if chapter != "全部章节"],
+        [chapter for chapter in chapter_ids if chapter != "全部章节"],
         key=chapter_sort_key,
     )
     return [
@@ -87,8 +58,9 @@ def load_chapter_guidance() -> dict[str, dict[str, object]]:
 
 
 def normalize_groups(raw_groups: object) -> list[dict[str, object]]:
+    default_groups = guidance_groups()
     if not isinstance(raw_groups, list):
-        return DEFAULT_GROUPS
+        return default_groups
 
     by_title: dict[str, list[str]] = {}
     for group in raw_groups:
@@ -107,7 +79,8 @@ def normalize_groups(raw_groups: object) -> list[dict[str, object]]:
             by_title[title] = clean_questions
 
     normalized: list[dict[str, object]] = []
-    for title in GROUP_TITLES:
+    for group in default_groups:
+        title = str(group["title"])
         normalized.append(
             {
                 "title": title,
@@ -118,41 +91,19 @@ def normalize_groups(raw_groups: object) -> list[dict[str, object]]:
 
 
 def fallback_groups_for_chapter(chapter: str) -> list[dict[str, object]]:
-    topic = chapter if chapter != "全部章节" else "本课程"
-    return [
-        {
-            "title": "概念理解",
-            "questions": [
-                f"{topic} 的核心概念是什么？请结合课程 PPT 解释。",
-                f"{topic} 中有哪些容易混淆的术语或概念？",
-            ],
-        },
-        {
-            "title": "方法与公式",
-            "questions": [
-                f"请梳理 {topic} 涉及的主要公式和使用条件。",
-                f"学习 {topic} 时需要注意哪些模型假设？",
-            ],
-        },
-        {
-            "title": "例题练习",
-            "questions": [
-                f"请给我一个 {topic} 相关例题的解题思路。",
-                f"遇到 {topic} 的计算题时，第一步应该判断什么？",
-            ],
-        },
-        {
-            "title": "复习自测",
-            "questions": [
-                f"请用几个问题检查我是否掌握了 {topic}。",
-                f"复习 {topic} 时应该优先查看哪些 PPT 内容？",
-            ],
-        },
-    ]
+    topic = chapter if chapter != "全部章节" else load_course_config()["course_short_name"]
+    groups: list[dict[str, object]] = []
+    for group in guidance_groups():
+        questions = [
+            str(question).replace("这一部分", topic).replace("本课程", topic)
+            for question in group["questions"]
+        ]
+        groups.append({"title": group["title"], "questions": questions})
+    return groups
 
 
 def template_questions(title: str) -> list[str]:
-    for group in DEFAULT_GROUPS:
+    for group in guidance_groups():
         if group["title"] == title:
             return list(group["questions"])
     return []

@@ -1,14 +1,17 @@
 const STORAGE_KEY = "system-model-ai-tutor-chat";
-const SETTINGS_KEY = "system-model-ai-tutor-settings";
 const MAX_IMAGES = 3;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 
+const brandLink = document.querySelector("#brandLink");
+const chatTitle = document.querySelector("#chatTitle");
+const chatSubtitle = document.querySelector("#chatSubtitle");
+const materialScopeTitle = document.querySelector("#materialScopeTitle");
+const materialScopeText = document.querySelector("#materialScopeText");
 const form = document.querySelector("#chatForm");
 const questionInput = document.querySelector("#question");
 const submitButton = document.querySelector("#submitButton");
 const clearButton = document.querySelector("#clearButton");
-const settingsButton = document.querySelector("#settingsButton");
 const statusBox = document.querySelector("#status");
 const messagesBox = document.querySelector("#messages");
 const chapterSelect = document.querySelector("#chapterSelect");
@@ -17,21 +20,11 @@ const imageInput = document.querySelector("#imageInput");
 const imageButton = document.querySelector("#imageButton");
 const dropZone = document.querySelector("#dropZone");
 const imagePreview = document.querySelector("#imagePreview");
-const settingsDialog = document.querySelector("#settingsDialog");
-const chatBaseUrl = document.querySelector("#chatBaseUrl");
-const chatModel = document.querySelector("#chatModel");
-const chatApiKey = document.querySelector("#chatApiKey");
-const visionBaseUrl = document.querySelector("#visionBaseUrl");
-const visionModel = document.querySelector("#visionModel");
-const visionApiKey = document.querySelector("#visionApiKey");
-const saveSettingsButton = document.querySelector("#saveSettingsButton");
-const resetSettingsButton = document.querySelector("#resetSettingsButton");
 
 let messages = loadMessages();
 let chapters = [];
 let selectedImages = [];
-let modelOptions = null;
-let userSettings = loadSettings();
+let courseConfig = null;
 const markdownRenderer = createMarkdownRenderer();
 
 function loadMessages() {
@@ -47,18 +40,6 @@ function saveMessages() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
 }
 
-function loadSettings() {
-  try {
-    return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
-  } catch {
-    return {};
-  }
-}
-
-function saveSettings() {
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings));
-}
-
 function setLoading(isLoading) {
   submitButton.disabled = isLoading;
   questionInput.disabled = isLoading;
@@ -70,7 +51,8 @@ function renderMessages() {
   if (!messages.length) {
     const empty = document.createElement("div");
     empty.className = "empty-state";
-    empty.textContent = "选择章节或直接输入问题，开始课程答疑。";
+    empty.textContent =
+      courseConfig?.ui?.empty_chat || "选择章节或直接输入问题，开始课程答疑。";
     messagesBox.appendChild(empty);
     return;
   }
@@ -101,14 +83,6 @@ function renderMessages() {
       copy.textContent = "复制答案";
       copy.addEventListener("click", () => navigator.clipboard.writeText(message.content));
       actions.appendChild(copy);
-      if (message.action === "backup-key") {
-        const backup = document.createElement("button");
-        backup.type = "button";
-        backup.className = "ghost";
-        backup.textContent = "配置备用 Key";
-        backup.addEventListener("click", openBackupKeySettings);
-        actions.appendChild(backup);
-      }
       item.appendChild(actions);
     }
 
@@ -158,7 +132,7 @@ function renderSources(sources, messageIndex) {
   const wrapper = document.createElement("div");
   wrapper.className = "sources";
   const title = document.createElement("h3");
-  title.textContent = "课程资料来源";
+  title.textContent = courseConfig?.ui?.source_title || "课程资料来源";
   wrapper.appendChild(title);
 
   for (const [sourceIndex, source] of sources.entries()) {
@@ -191,52 +165,24 @@ async function loadChapters() {
   renderSuggestions();
 }
 
-async function loadModelOptions() {
-  const response = await fetch("/api/model-options");
+async function loadCourseConfig() {
+  const response = await fetch("/api/course-config");
   if (!response.ok) return;
-  modelOptions = await response.json();
-  populateSettingsForm();
+  courseConfig = await response.json();
+  applyCourseConfig(courseConfig);
+  renderMessages();
 }
 
-function populateSettingsForm() {
-  const chatDefault = modelOptions?.defaults?.chat || {};
-  const visionDefault = modelOptions?.defaults?.vision || {};
-  chatBaseUrl.value = chatDefault.base_url || "";
-  visionBaseUrl.value = visionDefault.base_url || "";
-  fillModelSelect(
-    chatModel,
-    modelOptions?.models?.chat || [],
-    allowedModelValue(modelOptions?.models?.chat || [], userSettings.chat?.model, chatDefault.model)
-  );
-  fillModelSelect(
-    visionModel,
-    modelOptions?.models?.vision || [],
-    allowedModelValue(
-      modelOptions?.models?.vision || [],
-      userSettings.vision?.model,
-      visionDefault.model
-    )
-  );
-  chatApiKey.value = userSettings.chat?.api_key || "";
-  visionApiKey.value = userSettings.vision?.api_key || "";
-}
-
-function allowedModelValue(models, preferred, fallback) {
-  if (models.some((model) => model.value === preferred)) return preferred;
-  if (models.some((model) => model.value === fallback)) return fallback;
-  return models[0]?.value || "";
-}
-
-function fillModelSelect(select, models, selected) {
-  select.innerHTML = "";
-  for (const model of models) {
-    const option = document.createElement("option");
-    option.value = model.value;
-    option.textContent = model.label;
-    option.title = `${model.mode} · ${model.description}`;
-    option.selected = model.value === selected;
-    select.appendChild(option);
-  }
+function applyCourseConfig(config) {
+  const ui = config?.ui || {};
+  document.title = ui.page_title || config?.assistant_name || "课程 AI 助教";
+  brandLink.textContent = ui.brand || config?.assistant_name || "课程 AI 助教";
+  chatTitle.textContent = ui.chat_title || "课程答疑";
+  chatSubtitle.textContent =
+    ui.chat_subtitle || "适合询问概念、模型假设、公式含义、例题思路和课程资料内容。";
+  materialScopeTitle.textContent = ui.material_scope_title || "资料范围";
+  materialScopeText.textContent =
+    ui.material_scope || "优先基于课程资料回答，并显示可核对的来源位置。";
 }
 
 function renderSuggestions() {
@@ -330,7 +276,6 @@ async function sendQuestion() {
         chapter,
         history: requestHistory(),
         images: imagesForRequest,
-        client_config: buildClientConfig(),
       }),
     });
     const data = await response.json();
@@ -348,7 +293,6 @@ async function sendQuestion() {
       role: "assistant",
       content: fallbackErrorMessage(error),
       sources: [],
-      action: shouldSuggestBackupKey(error) ? "backup-key" : null,
     });
     statusBox.textContent = "请求失败。";
   } finally {
@@ -357,32 +301,6 @@ async function sendQuestion() {
     saveMessages();
     questionInput.focus();
   }
-}
-
-function buildClientConfig() {
-  const config = {};
-  const chat = {
-    api_key: chatApiKey.value.trim(),
-    model: chatModel.value,
-  };
-  const vision = {
-    api_key: visionApiKey.value.trim(),
-    model: visionModel.value,
-  };
-  if (chat.api_key) {
-    config.chat = compactEndpoint(chat);
-  }
-  if (vision.api_key) {
-    config.vision = compactEndpoint(vision);
-  }
-  return Object.keys(config).length ? config : null;
-}
-
-function compactEndpoint(endpoint = {}) {
-  return {
-    api_key: endpoint.api_key || undefined,
-    model: endpoint.model || undefined,
-  };
 }
 
 function apiErrorFromResponse(data, status) {
@@ -399,30 +317,21 @@ function apiErrorFromResponse(data, status) {
 }
 
 function fallbackErrorMessage(error) {
-  if (shouldSuggestBackupKey(error)) {
+  if (error.type === "setup_required") {
     return [
       `请求失败：${error.message}`,
       "",
-      "系统默认 API 可能正忙、额度不足或临时不可用。你可以稍后重试；如果有个人 API Key，也可以点击下方“配置备用 Key”后再发送问题。",
+      "请先打开顶部“设置”，完成本地模型 API、课程资料和知识库构建。",
+    ].join("\n");
+  }
+  if (error.type === "model_error") {
+    return [
+      `请求失败：${error.message}`,
+      "",
+      "本机模型 API 可能正忙、额度不足或配置有误。请稍后重试，或打开顶部“设置”检查 API 配置。",
     ].join("\n");
   }
   return `请求失败：${error.message}`;
-}
-
-function shouldSuggestBackupKey(error) {
-  return (
-    error.type === "model_error" &&
-    !chatApiKey.value.trim() &&
-    !visionApiKey.value.trim()
-  );
-}
-
-function openBackupKeySettings() {
-  populateSettingsForm();
-  settingsDialog.showModal();
-  if (!chatApiKey.value.trim()) {
-    chatApiKey.focus();
-  }
 }
 
 form.addEventListener("submit", (event) => {
@@ -486,35 +395,8 @@ document.addEventListener("paste", (event) => {
   }
 });
 
-settingsButton.addEventListener("click", () => {
-  openBackupKeySettings();
-});
-
-saveSettingsButton.addEventListener("click", () => {
-  userSettings = {
-    chat: {
-      model: chatModel.value,
-      api_key: chatApiKey.value.trim(),
-    },
-    vision: {
-      model: visionModel.value,
-      api_key: visionApiKey.value.trim(),
-    },
-  };
-  saveSettings();
-  statusBox.textContent = "个人备用 API Key 设置已保存在本浏览器。";
-  settingsDialog.close();
-});
-
-resetSettingsButton.addEventListener("click", () => {
-  userSettings = {};
-  saveSettings();
-  populateSettingsForm();
-  statusBox.textContent = "已恢复课程服务器默认配置。";
-});
-
+loadCourseConfig();
 loadChapters();
-loadModelOptions();
 renderMessages();
 renderImages();
 

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>本地设置</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a id="brandLink" class="brand" href="/">课程 AI 助教</a>
+      <nav class="nav">
+        <a href="/">课程问答</a>
+        <a href="/static/tools.html">概念可视化</a>
+        <a href="/setup" aria-current="page">设置</a>
+      </nav>
+    </header>
+
+    <main class="setup-shell setup-center">
+      <section id="setupGuide" class="setup-guide" aria-live="polite">
+        <div>
+          <p class="setup-guide-label">本地部署配置</p>
+          <h1 id="guideTitle">正在读取配置...</h1>
+          <p id="guideText">请稍候。</p>
+        </div>
+        <a id="guideAction" class="setup-enter" href="/">进入课程问答</a>
+      </section>
+
+      <section class="setup-main-grid">
+        <article class="setup-section setup-material-card">
+          <div class="setup-section-head">
+            <div>
+              <h2>课程资料</h2>
+              <p class="setup-section-note">课程名可选；上传 PPTX、PDF、TXT、MD、HTML 后构建本地知识库。</p>
+            </div>
+            <span id="materialStatus" class="setup-mini-status"></span>
+          </div>
+
+          <div class="course-inline-row">
+            <label for="courseName">课程名称</label>
+            <input id="courseName" type="text" placeholder="默认课程" />
+            <button type="button" id="saveCourseConfig" class="secondary compact-button">保存</button>
+          </div>
+
+          <div class="material-toolbar">
+            <div id="materialStats" class="material-stats"></div>
+            <input id="materialFiles" class="visually-hidden" type="file" multiple accept=".pptx,.pdf,.txt,.md,.html,.htm" />
+            <label for="materialFiles" id="materialUploadButton" class="file-pick-button">选择并上传资料</label>
+          </div>
+          <p id="materialHint" class="setup-help"></p>
+          <div id="materialList" class="setup-list"></div>
+        </article>
+
+        <article class="setup-section setup-build-card">
+          <div class="setup-section-head">
+            <div>
+              <h2>知识库构建</h2>
+              <p class="setup-section-note">构建会调用 embedding 和 chat 模型。</p>
+            </div>
+            <span id="buildMiniStatus" class="setup-mini-status"></span>
+          </div>
+          <p class="setup-help">资料越多、文本越长，消耗 token 越多。索引成功后即可进入课程问答，课程引导失败时会使用默认快捷问题。</p>
+          <div class="setup-build-actions">
+            <button type="button" id="startBuild" class="compact-button">一键构建</button>
+            <span id="buildStatus" class="setup-build-status"></span>
+          </div>
+          <details id="buildLogDetails" class="build-log-details">
+            <summary>查看构建日志</summary>
+            <pre id="buildLogs" class="setup-logs"></pre>
+          </details>
+        </article>
+      </section>
+
+      <section class="setup-section setup-api-section">
+        <div class="setup-section-head">
+          <div>
+            <h2>模型 API</h2>
+            <p class="setup-section-note">Embedding 和 Chat 必填；Vision 可选，不配置则禁用图片提问。</p>
+          </div>
+          <div class="setup-head-actions">
+            <span id="apiStatus" class="setup-mini-status"></span>
+            <button type="button" id="saveModelConfig" class="secondary compact-button">保存 API</button>
+            <button type="button" id="testModelConfig" class="secondary compact-button">测试 API</button>
+          </div>
+        </div>
+
+        <div class="api-card-grid" aria-label="模型 API 配置">
+          <article class="api-card">
+            <h3>Embedding <span>必填</span></h3>
+            <label>Base URL <input id="embeddingBaseUrl" type="text" aria-label="Embedding Base URL" /></label>
+            <label>
+              Model
+              <span class="model-pick-row">
+                <input id="embeddingModel" type="text" list="embeddingModelOptions" aria-label="Embedding Model" />
+                <button type="button" data-fetch-models="embedding" class="secondary mini-button">获取</button>
+              </span>
+            </label>
+            <label>API Key <input id="embeddingApiKey" type="password" autocomplete="off" aria-label="Embedding API Key" /></label>
+          </article>
+
+          <article class="api-card">
+            <h3>Chat <span>必填</span></h3>
+            <label>Base URL <input id="chatBaseUrlSetup" type="text" aria-label="Chat Base URL" /></label>
+            <label>
+              Model
+              <span class="model-pick-row">
+                <input id="chatModelSetup" type="text" list="chatModelOptions" aria-label="Chat Model" />
+                <button type="button" data-fetch-models="chat" class="secondary mini-button">获取</button>
+              </span>
+            </label>
+            <label>API Key <input id="chatApiKeySetup" type="password" autocomplete="off" aria-label="Chat API Key" /></label>
+          </article>
+
+          <article class="api-card api-card-optional">
+            <h3>Vision <span>可选</span></h3>
+            <label>Base URL <input id="visionBaseUrlSetup" type="text" aria-label="Vision Base URL" /></label>
+            <label>
+              Model
+              <span class="model-pick-row">
+                <input id="visionModelSetup" type="text" list="visionModelOptions" aria-label="Vision Model" />
+                <button type="button" data-fetch-models="vision" class="secondary mini-button">获取</button>
+              </span>
+            </label>
+            <label>API Key <input id="visionApiKeySetup" type="password" autocomplete="off" aria-label="Vision API Key" /></label>
+          </article>
+        </div>
+        <div id="apiTestStatus" class="api-test-status" aria-live="polite"></div>
+      </section>
+
+      <datalist id="embeddingModelOptions"></datalist>
+      <datalist id="chatModelOptions"></datalist>
+      <datalist id="visionModelOptions"></datalist>
+    </main>
+
+    <script src="/static/setup.js"></script>
+  </body>
+</html>

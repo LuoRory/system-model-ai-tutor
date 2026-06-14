@@ -1,8 +1,8 @@
-# 《模型分析与系统控制》课程 AI 助教
+# 通用课程 AI 助教
 
-这是面向《模型分析与系统控制》本科课程的校园局域网 AI 助教网站。学生可以在自己的电脑上部署，用课程 PPT、教材和课程大纲建立本地知识库，再通过浏览器进行 RAG 问答和概念可视化学习。
+这是一个“单课程本地部署”的通用课程 AI 助教框架。学生可以在自己的电脑上启动本地网页向导，填写模型 API、上传课程资料，并一键生成 RAG 知识库和课程学习引导。
 
-系统默认使用本机 `.env` 中配置的模型额度。浏览器里也可以填写个人备用 API Key，该 key 只保存在当前浏览器 `localStorage`，后端不保存。
+`main` 分支面向学生自用优先，不包含具体课程资料、向量索引或课程专用工具页。课程专用发布版可以通过独立分支维护。
 
 ## 学生快速开始
 
@@ -12,59 +12,50 @@ cd <项目目录>
 conda create -n campus-rag python=3.11 -y
 conda activate campus-rag
 pip install -r requirements.txt
-Copy-Item .env.example .env
-notepad .env
+.\start_student.ps1
 ```
 
-把课程资料放入：
+脚本会检查 Python、依赖、端口和项目目录，然后启动本地服务并打开：
 
 ```text
-knowledge/slides/      # PPTX
-knowledge/reference/   # PDF、课程大纲、补充资料
+http://127.0.0.1:8000/setup
 ```
 
-然后执行：
+本地设置页会完成：
 
-```powershell
-python -m app.rag
-python scripts/generate_chapter_guidance.py
-uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
-
-本机访问：
-
-```text
-http://127.0.0.1:8000
-```
-
-本仓库不包含课程 PPT、教材、真实 API Key 或本地向量索引。请使用自己的课程资料和 API Key。
+1. 填写课程名称。
+2. 填写 embedding/chat API；vision API 可选。
+3. 分项测试 embedding/chat/vision。
+4. 上传 PPTX、PDF、TXT、MD、HTML 课程资料。
+5. 一键生成 RAG 索引和课程引导。
+6. 进入课程问答页。
 
 ## 主要功能
 
-- 课程问答：支持连续追问、Enter 发送、Shift+Enter 换行、复制答案、清空本地会话。
-- 来源引用：回答正文中的 `[1]`、`[1]-[3]` 可跳转到底部课程资料来源。
-- 图片提问：支持选择、拖拽、粘贴 PNG/JPEG/WebP 图片，最多 3 张，每张最多 5MB。
-- 个人备用 Key：服务器额度不足时，学生可在右上角“备用 Key”中填写个人 chat/vision API Key。
-- 繁忙提示：系统默认 API 繁忙、额度不足或出错时，页面会提示学生配置个人备用 Key。
-- 章节引导：学生可选择章节，并使用快捷提问理解概念、模型假设、公式和例题思路。
-- 概念可视化：`static/pages/` 中的 HTML 演示会自动出现在“概念可视化”工具中心。
+- 本地配置向导：写入 `.env` 和 `data/course_config.json`，无需手动编辑文件。
+- 资料上传：PPTX 自动进入 `knowledge/slides/`，其他支持格式进入 `knowledge/reference/`，同名文件覆盖。
+- 一键构建：顺序生成 `storage/index.json` 和 `data/course_guidance.json`，页面显示阶段和日志。
+- 课程 RAG 问答：基于上传资料回答，正文 `[1]`、`[1]-[3]` 可跳转到底部来源。
+- 图片提问：配置 vision 后支持选择、拖拽、粘贴 PNG/JPEG/WebP，最多 3 张，每张最多 5MB。
+- Markdown 与公式渲染：本地 `markdown-it`、`DOMPurify` 和 MathJax 渲染回答。
+- 工具中心：`static/pages/*.html` 会自动出现在“概念可视化”入口。
 - 隐私边界：后端不保存学生问题、图片、回答内容或学生 key。
 
 ## 目录结构
 
-- `app/`：FastAPI 后端、RAG、模型客户端、课程 prompt
-- `knowledge/slides/`：每章 PPTX，主要 RAG 资料
-- `knowledge/reference/`：教材 PDF、课程大纲、补充资料
-- `storage/`：本地向量索引输出目录
-- `data/chapter_guidance.json`：离线生成的章节学习引导问题
+- `app/`：FastAPI 后端、RAG、模型客户端、prompt、setup 接口
+- `knowledge/slides/`：课程 PPTX
+- `knowledge/reference/`：教材 PDF、课程大纲、讲义、补充资料
+- `storage/`：本地向量索引输出目录，默认不提交
+- `data/course_config.example.json`：课程配置模板
+- `data/course_config.json`：本地课程配置，默认不提交
+- `data/course_guidance.json`：离线生成的课程引导，默认不提交
+- `static/setup.html`：本地首次配置向导
 - `static/index.html`：课程问答主页
 - `static/tools.html`：概念可视化工具中心
-- `static/pages/`：可视化交互 HTML 页面
-- `static/vendor/`：本地 Markdown 渲染和 HTML 清理依赖
+- `start_student.ps1`：学生自用本地启动脚本
 
-## 详细安装
-
-### Conda
+## Conda 安装
 
 ```powershell
 conda create -n campus-rag python=3.11 -y
@@ -79,7 +70,7 @@ mkdir $env:USERPROFILE\.conda\pkgs
 conda config --add pkgs_dirs $env:USERPROFILE\.conda\pkgs
 ```
 
-### Python venv
+也可以使用 Python venv：
 
 ```powershell
 python -m venv .venv
@@ -87,133 +78,100 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## 配置模型服务
+## 启动脚本
 
-复制 `.env.example` 为 `.env`：
+```powershell
+.\start_student.ps1
+```
+
+脚本会：
+
+- 检查 Python 是否可用。
+- 检查关键项目文件是否存在。
+- 检查依赖是否已安装。
+- 检查端口 `8000` 是否被占用。
+- 创建 `knowledge/`、`data/`、`storage/` 等本地目录。
+- 以 `127.0.0.1:8000` 启动服务。
+
+脚本不会自动创建 conda 环境或安装依赖；检查失败时会给出需要执行的命令。
+
+## Setup 向导安全边界
+
+Setup 写配置、上传资料和触发构建的接口只允许本机访问，即 `127.0.0.1`、`localhost` 或 `::1`。这适合学生在自己电脑上使用，避免局域网其他设备误改配置或覆盖资料。
+
+普通问答页仍可以手动改用局域网方式启动：
+
+```powershell
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+此时同一局域网设备访问：
+
+```text
+http://<部署电脑内网IP>:8000
+```
+
+## 手动配置方式
+
+如果不使用 setup 向导，也可以手动复制配置：
 
 ```powershell
 Copy-Item .env.example .env
+Copy-Item data\course_config.example.json data\course_config.json
 notepad .env
+notepad data\course_config.json
 ```
 
-配置三组模型服务：
+`.env` 示例：
 
 ```env
-EMBEDDING_API_KEY=your_embedding_api_key
-EMBEDDING_BASE_URL=http://10.119.13.136/v1
-EMBEDDING_MODEL=text-embedding-3-small
+EMBEDDING_API_KEY=replace_with_embedding_api_key
+EMBEDDING_BASE_URL=https://your-embedding-provider.example/v1
+EMBEDDING_MODEL=replace_with_embedding_model
 
-CHAT_API_KEY=your_chat_api_key
-CHAT_BASE_URL=https://models.sjtu.edu.cn/api/v1/chat/completions
-CHAT_MODEL=deepseek-chat
+CHAT_API_KEY=replace_with_chat_api_key
+CHAT_BASE_URL=https://your-chat-provider.example/v1
+CHAT_MODEL=replace_with_chat_model
 
-VISION_API_KEY=your_vision_api_key
-VISION_BASE_URL=https://models.sjtu.edu.cn/api/v1/chat/completions
-VISION_MODEL=qwen3vl
+VISION_API_KEY=replace_with_vision_api_key
+VISION_BASE_URL=https://your-vision-provider.example/v1
+VISION_MODEL=replace_with_vision_model
 ```
 
-缺少任一 `BASE_URL`、`API_KEY` 或 `MODEL` 时，应用会明确报错并停止正常启动。
+`EMBEDDING_*` 和 `CHAT_*` 必填；`VISION_*` 可选，未配置时图片提问不可用。
 
-浏览器设置页不能修改 Base URL。可选模型按能力分组：
+## 手动资料和构建
 
-- 对话模型：`deepseek-chat`、`deepseek-reasoner`、`minimax-m2.5`、`qwen3coder`
-- 图片模型：`qwen3vl`
+支持格式：
 
-## 添加课程资料
+- `pptx`：按幻灯片提取文本，并记录“幻灯片 N”
+- `pdf`：按页提取文本，并记录“第 N 页”
+- `txt`、`md`、`html`：作为普通文本资料
 
 推荐目录：
 
 ```text
 knowledge/
   slides/
-    ME2232-Lecture-2-Laplace Transform.pptx
-    ME2232-Lecture-3-Inverse Laplace Transform for Solving ODEs.pptx
+    01-课程导论.pptx
+    02-核心概念.pptx
   reference/
     教材.pdf
     课程大纲.md
 ```
 
-当前支持：
-
-- `pptx`：按幻灯片提取文本，并记录“幻灯片 N”
-- `pdf`：按页提取文本，并记录“第 N 页”
-- `txt`、`md`、`html`：作为普通文本资料
-
-章节会优先从文件名推断，例如 `ME2232-Lecture-14-Frequency Response.pptx` 会显示为 `14-Frequency Response`，并按 Lecture 数字升序排列。
-
-## 重建索引
-
-替换或新增课程资料后，在部署机器命令行执行：
+手动重建索引和课程引导：
 
 ```powershell
 python -m app.rag
+python scripts/generate_course_guidance.py
 ```
 
-成功时会输出类似：
+Setup 页面的一键构建会自动执行这两个步骤。索引成功即可进入问答；课程引导失败时会使用默认快捷问题。上传或覆盖资料后，设置页会提示需要重新构建；构建消耗与资料数量和文本长度相关。
 
-```text
-Indexed 4 document(s), 120 chunk(s).
-```
+## 概念可视化工具
 
-正式版不提供 HTTP 重建索引接口。
-
-## 生成章节学习引导
-
-上线前建议为每章 PPT 生成一次学习引导问题：
-
-```powershell
-python scripts/generate_chapter_guidance.py
-```
-
-脚本读取：
-
-```text
-knowledge/slides/ME2232-Lecture-*.pptx
-```
-
-并生成：
-
-```text
-data/chapter_guidance.json
-```
-
-上线或自用前建议检查该文件，确认重点章节的问题贴合 PPT 内容。
-
-测试前几章可用：
-
-```powershell
-python scripts/generate_chapter_guidance.py --limit 2
-```
-
-## 启动服务
-
-```powershell
-uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
-
-本机访问：
-
-```text
-http://127.0.0.1:8000
-```
-
-查询 Windows 内网 IP：
-
-```powershell
-ipconfig
-```
-
-同一校园局域网内的其他设备访问：
-
-```text
-http://<部署电脑内网IP>:8000
-```
-
-如果其他电脑无法访问，检查 Windows 防火墙是否允许 Python 或端口 `8000` 的入站连接。
-
-## 添加概念可视化页面
-
-把交互 HTML 文件放入：
+把交互 HTML 页面放入：
 
 ```text
 static/pages/
@@ -225,37 +183,31 @@ static/pages/
 http://127.0.0.1:8000/static/tools.html
 ```
 
-工具中心会自动读取这些页面并显示入口。
+工具中心会自动扫描并显示入口。本项目当前只保留工具中心架构；后续可以扩展“大模型生成概念可视化页”的离线流程。
 
-## 上线验收
-
-```powershell
-python -m app.rag
-python scripts/generate_chapter_guidance.py
-uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
-
-开发检查：
+## 开发检查
 
 ```powershell
-conda run -n campus-rag python -m compileall app scripts
 node --check static\app.js
+node --check static\tools.js
+node --check static\setup.js
+conda run -n campus-rag python -m compileall app scripts
 ```
 
-浏览器检查：
+功能验收：
 
-- 纯文本问答能返回答案，并在正文中出现可点击 `[1]` 来源。
-- 上传图片后可结合图片和课程资料回答。
-- 刷新页面后本地会话保留，但图片不会恢复。
-- 右上角“备用 Key”不填写时使用服务器配置；填写后使用个人 key。
-- 概念可视化工具中心能列出 `static/pages/` 中的 HTML 页面。
+- 删除 `.env` 和 `data/course_config.json` 后，启动服务能进入 `/setup`。
+- Setup 只要求填写课程名，并可保存模型配置。
+- embedding/chat 可分项测试；vision 未配置时可跳过。
+- 上传 PPTX/PDF/MD 后自动进入正确目录。
+- 一键构建生成 `storage/index.json`；引导失败时仍可问答。
+- 纯文本问答正文出现 `[1]` 引用，并可跳转到底部来源。
+- 图片提问在 vision 配置完成后可用。
 
-## 注意事项
+## 安全与提交边界
 
-- 不要把真实 `.env` 放到公开仓库。
-- 仓库默认忽略 `knowledge/` 中的课程资料、`storage/` 向量索引和 `data/chapter_guidance.json`。
+- 不要提交真实 `.env` 或 API Key。
+- `main` 默认忽略 `knowledge/`、`storage/`、`data/course_config.json` 和 `data/course_guidance.json`。
+- 如果要发布某门课程的成熟版本，建议新建课程分支，再根据授权决定是否提交向量索引、课程引导或课程专用工具页。
 - 后端不保存学生问题、图片、回答内容或学生 key。
-- 学生个人 API Key 只保存在学生浏览器本地。
-- 问答答案使用本地 `markdown-it` 和 `DOMPurify` 渲染 Markdown，不依赖外网 CDN；不要删除 `static/vendor/markdown-it.min.js` 和 `static/vendor/purify.min.js`。
-- PPTX 中如果大量内容是图片或公式截图，RAG 索引只能读取可提取文本；学生上传题目截图时会走视觉模型理解图片内容。
-- 本地 JSON 向量索引适合课程级资料规模；资料量很大时再考虑专用向量数据库。
+- PPTX 中如果大量内容是图片或公式截图，RAG 索引只能读取可提取文本；图片题目可通过视觉模型理解。
