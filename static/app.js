@@ -250,9 +250,10 @@ function renderSuggestions() {
   title.textContent = "快捷提问";
   suggestionsBox.appendChild(title);
 
-  for (const group of groups) {
+  for (const [groupIndex, group] of groups.entries()) {
     const details = document.createElement("details");
     details.className = "guidance-group";
+    details.open = groupIndex === 0;
 
     const summary = document.createElement("summary");
     summary.textContent = group.title;

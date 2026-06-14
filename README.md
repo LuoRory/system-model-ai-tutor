@@ -1,8 +1,43 @@
 # 《模型分析与系统控制》课程 AI 助教
 
-这是面向《模型分析与系统控制》本科课程的校园局域网 AI 助教网站。学生可以基于课程 PPT、教材和课程大纲提问，系统使用 RAG 检索课程资料并给出带来源跳转的回答。
+这是面向《模型分析与系统控制》本科课程的校园局域网 AI 助教网站。学生可以在自己的电脑上部署，用课程 PPT、教材和课程大纲建立本地知识库，再通过浏览器进行 RAG 问答和概念可视化学习。
 
-系统默认使用服务器 `.env` 中配置的模型额度。学生可在浏览器中填写个人备用 API Key，但该 key 只保存在学生自己的浏览器 `localStorage`，后端不保存。
+系统默认使用本机 `.env` 中配置的模型额度。浏览器里也可以填写个人备用 API Key，该 key 只保存在当前浏览器 `localStorage`，后端不保存。
+
+## 学生快速开始
+
+```powershell
+git clone <GitHub 仓库地址>
+cd <项目目录>
+conda create -n campus-rag python=3.11 -y
+conda activate campus-rag
+pip install -r requirements.txt
+Copy-Item .env.example .env
+notepad .env
+```
+
+把课程资料放入：
+
+```text
+knowledge/slides/      # PPTX
+knowledge/reference/   # PDF、课程大纲、补充资料
+```
+
+然后执行：
+
+```powershell
+python -m app.rag
+python scripts/generate_chapter_guidance.py
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+本机访问：
+
+```text
+http://127.0.0.1:8000
+```
+
+本仓库不包含课程 PPT、教材、真实 API Key 或本地向量索引。请使用自己的课程资料和 API Key。
 
 ## 主要功能
 
@@ -27,7 +62,7 @@
 - `static/pages/`：可视化交互 HTML 页面
 - `static/vendor/`：本地 Markdown 渲染和 HTML 清理依赖
 
-## 安装
+## 详细安装
 
 ### Conda
 
@@ -61,7 +96,7 @@ Copy-Item .env.example .env
 notepad .env
 ```
 
-正式配置只使用三组模型服务：
+配置三组模型服务：
 
 ```env
 EMBEDDING_API_KEY=your_embedding_api_key
@@ -79,7 +114,7 @@ VISION_MODEL=qwen3vl
 
 缺少任一 `BASE_URL`、`API_KEY` 或 `MODEL` 时，应用会明确报错并停止正常启动。
 
-学生前端不能修改 Base URL。可选模型按能力分组：
+浏览器设置页不能修改 Base URL。可选模型按能力分组：
 
 - 对话模型：`deepseek-chat`、`deepseek-reasoner`、`minimax-m2.5`、`qwen3coder`
 - 图片模型：`qwen3vl`
@@ -142,7 +177,7 @@ knowledge/slides/ME2232-Lecture-*.pptx
 data/chapter_guidance.json
 ```
 
-教师上线前应检查该文件，确认重点章节的问题贴合 PPT 内容。
+上线或自用前建议检查该文件，确认重点章节的问题贴合 PPT 内容。
 
 测试前几章可用：
 
@@ -168,7 +203,7 @@ http://127.0.0.1:8000
 ipconfig
 ```
 
-同一校园局域网内的学生访问：
+同一校园局域网内的其他设备访问：
 
 ```text
 http://<部署电脑内网IP>:8000
@@ -217,7 +252,8 @@ node --check static\app.js
 
 ## 注意事项
 
-- 不要把真实 `.env` 发给学生或放到公开仓库。
+- 不要把真实 `.env` 放到公开仓库。
+- 仓库默认忽略 `knowledge/` 中的课程资料、`storage/` 向量索引和 `data/chapter_guidance.json`。
 - 后端不保存学生问题、图片、回答内容或学生 key。
 - 学生个人 API Key 只保存在学生浏览器本地。
 - 问答答案使用本地 `markdown-it` 和 `DOMPurify` 渲染 Markdown，不依赖外网 CDN；不要删除 `static/vendor/markdown-it.min.js` 和 `static/vendor/purify.min.js`。
