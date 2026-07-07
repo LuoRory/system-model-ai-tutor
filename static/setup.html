@@ -16,23 +16,18 @@
       </nav>
     </header>
 
-    <main class="setup-shell setup-center">
-      <section id="setupGuide" class="setup-guide" aria-live="polite">
-        <div>
-          <p class="setup-guide-label">本地部署配置</p>
-          <h1 id="guideTitle">正在读取配置...</h1>
-          <p id="guideText">请稍候。</p>
-        </div>
-        <a id="guideAction" class="setup-enter" href="/">进入课程问答</a>
+    <main class="setup-shell setup-center setup-plain">
+      <section id="setupStatus" class="setup-status-strip setup-check-row" aria-label="当前设置状态">
+        <div class="status-inline"><span>模型 API</span><span id="apiOverallStatus" class="state state-missing"><i></i>读取中</span></div>
+        <div class="status-inline"><span>课程资料</span><span id="materialOverallStatus" class="state state-missing"><i></i>读取中</span></div>
+        <div class="status-inline"><span>知识库</span><span id="indexOverallStatus" class="state state-missing"><i></i>读取中</span></div>
+        <div class="status-inline"><span>整体</span><span id="overallStatus" class="state state-missing"><i></i>读取中</span></div>
       </section>
 
       <section class="setup-main-grid">
         <article class="setup-section setup-material-card">
           <div class="setup-section-head">
-            <div>
-              <h2>课程资料</h2>
-              <p class="setup-section-note">课程名可选；上传 PPTX、PDF、TXT、MD、HTML 后构建本地知识库。</p>
-            </div>
+            <h2>课程资料</h2>
             <span id="materialStatus" class="setup-mini-status"></span>
           </div>
 
@@ -47,19 +42,16 @@
             <input id="materialFiles" class="visually-hidden" type="file" multiple accept=".pptx,.pdf,.txt,.md,.html,.htm" />
             <label for="materialFiles" id="materialUploadButton" class="file-pick-button">选择并上传资料</label>
           </div>
+          <p id="materialFeedback" class="setup-feedback" aria-live="polite"></p>
           <p id="materialHint" class="setup-help"></p>
           <div id="materialList" class="setup-list"></div>
         </article>
 
         <article class="setup-section setup-build-card">
           <div class="setup-section-head">
-            <div>
-              <h2>知识库构建</h2>
-              <p class="setup-section-note">构建会调用 embedding 和 chat 模型。</p>
-            </div>
+            <h2>知识库构建</h2>
             <span id="buildMiniStatus" class="setup-mini-status"></span>
           </div>
-          <p class="setup-help">资料越多、文本越长，消耗 token 越多。索引成功后即可进入课程问答，课程引导失败时会使用默认快捷问题。</p>
           <div class="setup-build-actions">
             <button type="button" id="startBuild" class="compact-button">一键构建</button>
             <span id="buildStatus" class="setup-build-status"></span>
@@ -73,10 +65,7 @@
 
       <section class="setup-section setup-api-section">
         <div class="setup-section-head">
-          <div>
-            <h2>模型 API</h2>
-            <p class="setup-section-note">Embedding 和 Chat 必填；Vision 可选，不配置则禁用图片提问。</p>
-          </div>
+          <h2>模型 API</h2>
           <div class="setup-head-actions">
             <span id="apiStatus" class="setup-mini-status"></span>
             <button type="button" id="saveModelConfig" class="secondary compact-button">保存 API</button>

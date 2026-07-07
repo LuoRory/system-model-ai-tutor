@@ -1,9 +1,7 @@
-const guideTitle = document.querySelector("#guideTitle");
-const guideText = document.querySelector("#guideText");
-const guideAction = document.querySelector("#guideAction");
 const materialList = document.querySelector("#materialList");
 const materialHint = document.querySelector("#materialHint");
 const materialStats = document.querySelector("#materialStats");
+const materialFeedback = document.querySelector("#materialFeedback");
 const buildStatus = document.querySelector("#buildStatus");
 const buildMiniStatus = document.querySelector("#buildMiniStatus");
 const buildLogs = document.querySelector("#buildLogs");
@@ -33,9 +31,13 @@ const modelOptionLists = {
   vision: document.querySelector("#visionModelOptions"),
 };
 
-let buildTimer = null;
-let lastStatus = null;
+const modelOptionsByKind = {
+  embedding: [],
+  chat: [],
+  vision: [],
+};
 
+let buildTimer = null;
 document.querySelector("#saveCourseConfig").addEventListener("click", saveCourseConfig);
 document.querySelector("#saveModelConfig").addEventListener("click", saveModelConfig);
 document.querySelector("#testModelConfig").addEventListener("click", testAllModels);
@@ -45,6 +47,7 @@ materialFilesInput.addEventListener("change", uploadSelectedMaterials);
 for (const button of document.querySelectorAll("[data-fetch-models]")) {
   button.addEventListener("click", () => fetchModels(button.dataset.fetchModels, button));
 }
+initializeModelMenus();
 
 async function loadInitialState() {
   await loadCourseConfig();
@@ -88,13 +91,25 @@ async function loadModelOptions() {
   const response = await fetch("/api/model-options");
   if (!response.ok) return;
   const options = await response.json();
-  fillDatalist(modelOptionLists.chat, options.models?.chat || [], fields.chatModel.value);
-  fillDatalist(modelOptionLists.vision, options.models?.vision || [], fields.visionModel.value);
-  fillDatalist(
-    modelOptionLists.embedding,
+  fillModelOptions("chat", options.models?.chat || [], fields.chatModel.value);
+  fillModelOptions("vision", options.models?.vision || [], fields.visionModel.value);
+  fillModelOptions(
+    "embedding",
     [{ value: options.defaults?.embedding?.model || fields.embeddingModel.value }],
     fields.embeddingModel.value,
   );
+}
+
+function fillModelOptions(kind, models, preferredValue = "") {
+  const normalized = normalizeModelOptions(models);
+  if (preferredValue) normalized.unshift({ value: preferredValue, label: preferredValue });
+  const seen = new Set();
+  modelOptionsByKind[kind] = normalized.filter((model) => {
+    if (!model.value || seen.has(model.value)) return false;
+    seen.add(model.value);
+    return true;
+  });
+  fillDatalist(modelOptionLists[kind], modelOptionsByKind[kind]);
 }
 
 function fillDatalist(list, models, preferredValue = "") {
@@ -113,6 +128,69 @@ function fillDatalist(list, models, preferredValue = "") {
   }
 }
 
+function initializeModelMenus() {
+  for (const kind of Object.keys(modelOptionsByKind)) {
+    const endpoint = endpointFields(kind);
+    const input = endpoint.model;
+    const row = input.closest(".model-pick-row");
+    if (!row) continue;
+    const menu = document.createElement("div");
+    menu.className = "model-option-menu";
+    menu.hidden = true;
+    row.appendChild(menu);
+
+    input.addEventListener("focus", () => showModelMenu(kind, true));
+    input.addEventListener("click", () => showModelMenu(kind, true));
+    input.addEventListener("input", () => showModelMenu(kind, false));
+    input.addEventListener("blur", () => window.setTimeout(() => hideModelMenu(kind), 140));
+  }
+
+  document.addEventListener("click", (event) => {
+    if (event.target.closest(".model-pick-row")) return;
+    hideAllModelMenus();
+  });
+}
+
+function showModelMenu(kind, showAll = false) {
+  const endpoint = endpointFields(kind);
+  const row = endpoint.model.closest(".model-pick-row");
+  const menu = row?.querySelector(".model-option-menu");
+  if (!menu) return;
+  const query = endpoint.model.value.trim().toLowerCase();
+  const options = modelOptionsByKind[kind].filter((model) => {
+    return showAll || !query || model.value.toLowerCase().includes(query);
+  });
+  if (!options.length) {
+    menu.hidden = true;
+    return;
+  }
+  menu.innerHTML = options
+    .map((model) => {
+      const label = model.label && model.label !== model.value ? `${model.label} (${model.value})` : model.value;
+      return `<button type="button" data-model-value="${escapeHtml(model.value)}">${escapeHtml(label)}</button>`;
+    })
+    .join("");
+  for (const button of menu.querySelectorAll("button")) {
+    button.addEventListener("mousedown", (event) => event.preventDefault());
+    button.addEventListener("click", () => {
+      endpoint.model.value = button.dataset.modelValue || "";
+      hideModelMenu(kind);
+      endpoint.model.focus();
+    });
+  }
+  menu.hidden = false;
+}
+
+function hideModelMenu(kind) {
+  const row = endpointFields(kind).model.closest(".model-pick-row");
+  const menu = row?.querySelector(".model-option-menu");
+  if (menu) menu.hidden = true;
+}
+
+function hideAllModelMenus() {
+  for (const kind of Object.keys(modelOptionsByKind)) hideModelMenu(kind);
+}
+
 function normalizeModelOptions(models) {
   return models
     .map((model) => {
@@ -126,13 +204,13 @@ function normalizeModelOptions(models) {
 async function refreshAllStatus() {
   const response = await fetch("/api/setup/status");
   if (!response.ok) {
-    setGuide("设置状态不可用", "Setup 管理接口仅允许本机访问。请在部署电脑本机打开设置页。", false);
+    setStatus("overallStatus", "warn", "本机访问受限");
     return;
   }
-  lastStatus = await response.json();
-  renderStatus(lastStatus);
-  renderMaterials(lastStatus.materials, lastStatus.needs_build);
-  renderBuild(lastStatus.build);
+  const status = await response.json();
+  renderStatus(status);
+  renderMaterials(status.materials, status.needs_build);
+  renderBuild(status.build);
 }
 
 function renderStatus(status) {
@@ -152,28 +230,21 @@ function renderStatus(status) {
   buildMiniStatus.innerHTML = indexExists && !indexStale
     ? statusState("done", "已生成")
     : statusState(needsBuild ? "warn" : "missing", needsBuild ? "需构建" : "未生成");
-
-  if (!hasRequiredApi) {
-    setGuide("请先配置模型 API", "Embedding 和 Chat 是必填项。填写 Base URL、Model 和 API Key 后，点击“保存 API”并测试。", false);
-  } else if (!hasMaterials) {
-    setGuide("请上传课程资料", "选择 PPTX、PDF、TXT、MD 或 HTML 资料，系统会保存到本地知识库目录。", false);
-  } else if (needsBuild) {
-    setGuide("需要构建知识库", "资料已存在或已更新，请点击“一键构建”生成 RAG 索引。", false);
-  } else if (status.ready) {
-    setGuide("配置完成，可以开始课程问答", "知识库索引已生成。后续新增或覆盖资料后，需要重新构建。", true);
-  } else {
-    setGuide("还有设置未完成", "请检查模型 API、课程资料和知识库索引状态。", false);
-  }
+  setStatus("apiOverallStatus", hasRequiredApi ? "done" : "missing", hasRequiredApi ? "完成" : "未完成");
+  setStatus("materialOverallStatus", hasMaterials ? "done" : "missing", hasMaterials ? `${status.materials.total} 个文件` : "未上传");
+  setStatus("indexOverallStatus", indexExists && !indexStale ? "done" : needsBuild ? "warn" : "missing", indexExists && !indexStale ? "已生成" : needsBuild ? "需构建" : "未生成");
+  setStatus("overallStatus", status.ready ? "done" : "warn", status.ready ? "已完成" : "未完成");
 }
 
-function setGuide(title, text, ready) {
-  guideTitle.textContent = title;
-  guideText.textContent = text;
-  guideAction.classList.toggle("is-ready", ready);
+function statusState(kind, text, id = "") {
+  const idAttr = id ? ` id="${id}"` : "";
+  return `<span${idAttr} class="state state-${kind}"><i></i>${escapeHtml(text)}</span>`;
 }
 
-function statusState(kind, text) {
-  return `<span class="state state-${kind}"><i></i>${escapeHtml(text)}</span>`;
+function setStatus(id, kind, text) {
+  const node = document.querySelector(`#${id}`);
+  if (!node) return;
+  node.outerHTML = statusState(kind, text, id);
 }
 
 function renderMaterials(materials = {}, needsBuild = false) {
@@ -186,9 +257,9 @@ function renderMaterials(materials = {}, needsBuild = false) {
     `<span><strong>${reference}</strong> 参考资料</span>`,
   ].join("");
   materialHint.textContent = needsBuild
-    ? "资料已变化，请重新构建知识库。"
+    ? "资料已变化，需重新构建。"
     : files.length
-      ? "新增或覆盖资料后请重新构建知识库。"
+      ? "新增或覆盖资料后需重新构建。"
       : "尚未上传课程资料。";
   if (!files.length) {
     materialList.innerHTML = '<div class="muted">尚未上传课程资料。</div>';
@@ -224,7 +295,7 @@ async function saveCourseConfig() {
   fields.courseName.value = courseName;
   applyCourseName(courseName);
   await refreshAllStatus();
-  flashGuide("课程名称已保存。");
+  materialFeedback.textContent = "课程名称已保存。";
 }
 
 async function saveModelConfig() {
@@ -240,9 +311,8 @@ async function saveModelConfig() {
     vision_api_key: fields.visionApiKey.value.trim(),
   };
   await postJson("/api/setup/model-config", payload);
-  apiTestStatus.innerHTML = "";
+  apiTestStatus.innerHTML = '<span class="state state-done"><i></i>模型 API 已保存。</span>';
   await refreshAllStatus();
-  flashGuide("模型 API 已保存。");
 }
 
 async function testAllModels() {
@@ -257,7 +327,10 @@ async function testAllModels() {
   const results = [];
   for (const kind of tests) {
     try {
-      const result = await postJson("/api/setup/test-model", { kind });
+      const result = await postJson("/api/setup/test-model", {
+        kind,
+        endpoint: endpointPayload(kind),
+      });
       results.push({
         kind,
         ok: Boolean(result.ok),
@@ -281,6 +354,15 @@ async function testAllModels() {
   button.disabled = false;
   button.textContent = oldText;
   await refreshAllStatus();
+}
+
+function endpointPayload(kind) {
+  const endpoint = endpointFields(kind);
+  return {
+    base_url: endpoint.baseUrl.value.trim(),
+    model: endpoint.model.value.trim(),
+    api_key: endpoint.apiKey.value.trim(),
+  };
 }
 
 function hasAnyVisionConfig() {
@@ -307,9 +389,10 @@ async function fetchModels(kind, button) {
       api_key: endpoint.apiKey.value.trim(),
     });
     const models = result.models || [];
-    fillDatalist(modelOptionLists[kind], models.map((value) => ({ value })), endpoint.model.value || models[0] || "");
+    fillModelOptions(kind, models.map((value) => ({ value })), endpoint.model.value || models[0] || "");
     if (!endpoint.model.value.trim() && models.length) endpoint.model.value = models[0];
     apiTestStatus.innerHTML = `<span class="state state-done"><i></i>${kindLabel(kind)}: 已获取 ${models.length} 个模型，可在 Model 输入框中选择。</span>`;
+    showModelMenu(kind, true);
   } catch (error) {
     apiTestStatus.innerHTML = `<span class="state state-warn"><i></i>${kindLabel(kind)}: 获取失败，可继续手动输入模型名。${escapeHtml(error.message)}</span>`;
   } finally {
@@ -360,9 +443,9 @@ async function uploadSelectedMaterials() {
     input.value = "";
     renderMaterials(data.materials, true);
     await refreshAllStatus();
-    flashGuide(`已上传 ${data.saved.length} 个文件，请重新构建知识库。`);
+    materialFeedback.textContent = `已上传 ${data.saved.length} 个文件，需重新构建。`;
   } catch (error) {
-    flashGuide(`上传失败：${error.message}`);
+    materialFeedback.textContent = `上传失败：${error.message}`;
   } finally {
     materialUploadButton.textContent = oldText;
     materialUploadButton.classList.remove("is-busy");
@@ -400,15 +483,6 @@ async function postJson(url, payload) {
   return data;
 }
 
-function flashGuide(message) {
-  if (!lastStatus) {
-    guideText.textContent = message;
-    return;
-  }
-  renderStatus(lastStatus);
-  guideText.textContent = `${message} ${guideText.textContent}`;
-}
-
 function escapeHtml(text) {
   return String(text)
     .replace(/&/g, "&amp;")
@@ -419,5 +493,5 @@ function escapeHtml(text) {
 }
 
 loadInitialState().catch((error) => {
-  setGuide("初始化失败", error.message, false);
+  setStatus("overallStatus", "warn", `初始化失败：${error.message}`);
 });

@@ -255,19 +255,42 @@ async def save_materials(files: list[UploadFile]) -> dict[str, object]:
     return {"ok": True, "saved": saved, "materials": material_summary()}
 
 
-async def test_model(kind: Literal["embedding", "chat", "vision"]) -> dict[str, object]:
+def endpoint_from_payload(payload: dict[str, object] | None) -> ModelEndpoint | None:
+    if not isinstance(payload, dict):
+        return None
+    base_url = str(payload.get("base_url") or "").strip()
+    model = str(payload.get("model") or "").strip()
+    api_key = str(payload.get("api_key") or "").strip()
+    if not base_url and not model and not api_key:
+        return None
+    missing = []
+    if not base_url:
+        missing.append("Base URL")
+    if not model:
+        missing.append("Model")
+    if not api_key:
+        missing.append("API Key")
+    if missing:
+        raise RuntimeError(f"当前表单配置缺失：{', '.join(missing)}。")
+    return ModelEndpoint(base_url=base_url, api_key=api_key, model=model)
+
+
+async def test_model(
+    kind: Literal["embedding", "chat", "vision"],
+    endpoint_override: ModelEndpoint | None = None,
+) -> dict[str, object]:
     settings = get_settings_unchecked()
     if kind == "embedding":
-        endpoint = settings.embedding_endpoint
+        endpoint = endpoint_override or settings.embedding_endpoint
         client = OpenAICompatibleClient(settings, endpoint)
         embeddings = await client.embed(["本地部署配置测试"])
         return {"ok": True, "message": f"Embedding 测试成功，维度 {len(embeddings[0])}。"}
     if kind == "chat":
-        endpoint = settings.chat_endpoint
+        endpoint = endpoint_override or settings.chat_endpoint
         answer = await test_chat_completion(settings, endpoint, "请回复：测试成功。")
         return {"ok": True, "message": f"Chat 测试成功：{answer[:80]}"}
 
-    endpoint = settings.vision_endpoint
+    endpoint = endpoint_override or settings.vision_endpoint
     if not endpoint.base_url.strip() or not endpoint.api_key.strip() or not endpoint.model.strip():
         return {"ok": False, "message": "Vision 未配置，图片功能可暂时跳过。"}
     answer = await test_chat_completion(settings, endpoint, "请回复：图片模型文本通道测试成功。")

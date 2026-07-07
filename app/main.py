@@ -222,7 +222,9 @@ async def api_setup_test_model(
     if kind not in {"embedding", "chat", "vision"}:
         raise HTTPException(status_code=400, detail="kind 必须是 embedding、chat 或 vision。")
     try:
-        return await test_model(kind)
+        from app.setup import endpoint_from_payload
+
+        return await test_model(kind, endpoint_from_payload(payload.get("endpoint")))
     except Exception as exc:
         return {"ok": False, "message": str(exc)}
 

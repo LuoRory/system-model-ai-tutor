@@ -12,3 +12,4 @@ knowledge/**
 !knowledge/reference/.gitkeep
 data/course_config.json
 data/course_guidance.json
+CLAUDE.md
